@@ -1,5 +1,7 @@
 # Operador Kubernetes que não surpreende ninguém
 
+![no-surprise-operator](docs/banner.png)
+
 Guia prático, em português, para construir operadores com
 `Kubebuilder` e `controller-runtime` que se comportam do mesmo jeito
 na primeira execução e na centésima.
