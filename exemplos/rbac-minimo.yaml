@@ -1,0 +1,38 @@
+# RBAC mínimo do operador WebApp, limitado ao namespace de trabalho.
+# Cada verbo existe por uma linha do reconciliador. Nada de curinga:
+# permissão nova entra por PR, com o marcador kubebuilder:rbac junto.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: example-system
+  name: operador-webapp
+rules:
+  - apiGroups: ["example.com"]
+    resources: ["webapps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["example.com"]
+    resources: ["webapps/status"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: ["example.com"]
+    resources: ["webapps/finalizers"]
+    verbs: ["update"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  namespace: example-system
+  name: operador-webapp
+subjects:
+  - kind: ServiceAccount
+    name: operador-webapp
+    namespace: example-system
+roleRef:
+  kind: Role
+  name: operador-webapp
+  apiGroup: rbac.authorization.k8s.io

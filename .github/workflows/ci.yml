@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  markdown:
+    name: markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npx --yes markdownlint-cli2 "**/*.md"
+
+  yaml:
+    name: manifest parse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install --quiet pyyaml
+      - name: parse every example manifest
+        run: |
+          python - <<'PY'
+          import glob
+          import sys
+
+          import yaml
+
+          falhou = False
+          for caminho in sorted(glob.glob("exemplos/*.yaml")):
+              with open(caminho, encoding="utf-8") as arquivo:
+                  try:
+                      documentos = list(yaml.safe_load_all(arquivo))
+                  except yaml.YAMLError as erro:
+                      print(f"{caminho}: {erro}")
+                      falhou = True
+                      continue
+              print(f"{caminho}: {len(documentos)} documento(s)")
+          sys.exit(1 if falhou else 0)
+          PY
+
+  banner:
+    name: banner renders
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tools/banner.ts
+      - run: test -s docs/banner.svg
